@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:skillsync/core/utils/validators.dart';
 import 'package:skillsync/feature/auth/presentation/bloc/auth_bloc.dart';
 import 'package:skillsync/feature/auth/presentation/bloc/auth_event.dart';
 import 'package:skillsync/feature/auth/presentation/bloc/auth_state.dart';
@@ -92,17 +93,7 @@ class _LoginFormState extends State<LoginForm> {
                     FilteringTextInputFormatter.deny(
                         RegExp(r'\s')), // Prevent spaces
                   ],
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your email';
-                    }
-                    final emailRegex =
-                        r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$';
-                    if (!RegExp(emailRegex).hasMatch(value)) {
-                      return 'Please enter a valid email';
-                    }
-                    return null;
-                  },
+                  validator: Validators.validateEmail,
                 ),
                 const SizedBox(height: 20),
                 // Password Field
@@ -162,15 +153,7 @@ class _LoginFormState extends State<LoginForm> {
                       horizontal: 16,
                     ),
                   ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your password';
-                    }
-                    if (value.length < 6) {
-                      return 'Password must be at least 6 characters';
-                    }
-                    return null;
-                  },
+                  validator: Validators.validatePassword,
                   onFieldSubmitted: (value) => _submitForm(),
                 ),
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:skillsync/core/utils/validators.dart';
 import 'package:skillsync/feature/auth/presentation/bloc/auth_event.dart';
 import 'package:skillsync/feature/auth/presentation/bloc/auth_state.dart';
 import '../bloc/auth_bloc.dart';
@@ -36,12 +37,6 @@ class _SignupFormState extends State<SignupForm> {
             ),
           );
     }
-  }
-
-  bool _isValidEmail(String value) {
-    // simple & reliable email regex for UI validation
-    final emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
-    return emailRegex.hasMatch(value.trim());
   }
 
   @override
@@ -93,15 +88,7 @@ class _SignupFormState extends State<SignupForm> {
                   horizontal: 16,
                 ),
               ),
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'Please enter your full name';
-                }
-                if (value.trim().length < 2) {
-                  return 'Name is too short';
-                }
-                return null;
-              },
+              validator: Validators.validateName,
             ),
 
             const SizedBox(height: 20),
@@ -146,15 +133,7 @@ class _SignupFormState extends State<SignupForm> {
                   horizontal: 16,
                 ),
               ),
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'Please enter your email';
-                }
-                if (!_isValidEmail(value)) {
-                  return 'Please enter a valid email';
-                }
-                return null;
-              },
+              validator: Validators.validateEmail,
             ),
 
             const SizedBox(height: 20),
@@ -216,15 +195,7 @@ class _SignupFormState extends State<SignupForm> {
                   horizontal: 16,
                 ),
               ),
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter a password';
-                }
-                if (value.length < 6) {
-                  return 'Password must be at least 6 characters';
-                }
-                return null;
-              },
+              validator: Validators.validatePassword,
               onFieldSubmitted: (_) => _submitForm(),
             ),
 
