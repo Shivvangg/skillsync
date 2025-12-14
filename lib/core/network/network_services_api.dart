@@ -67,4 +67,10 @@ class NetworkServicesApi implements BaseApiServices {
         );
     }
   }
+  
+  @override
+  Future putApi(String url, data) {
+    // TODO: implement putApi
+    throw UnimplementedError();
+  }
 }
