@@ -15,27 +15,14 @@ class UserModel extends User {
 
   /// Used for LOGIN / REGISTER response
   /// Backend returns: { user: {...}, token: "..." }
-  factory UserModel.fromAuthJson(Map<String, dynamic> json) {
-    final Map<String, dynamic> user =
-        (json['user'] ?? {}) as Map<String, dynamic>;
-
-    return UserModel(
-      id: user['_id'] ?? user['id'] ?? '',
-      name: user['name'] ?? '',
-      email: user['email'] ?? '',
-      username: user['username'],
-      avatarUrl: user['avatarUrl'] ?? '',
-      availability: user['availability'] ?? 'available',
-      status: user['status'] ?? 'active',
-      emailVerified: user['emailVerified'] ?? false,
-      token: json['token'] ?? '',
-    );
+  factory UserModel.fromAuthJson(Map<String, dynamic> json, {String? token}) {
+    final user = UserModel.fromJson(json);
+    return user.copyWith(token: token ?? '');
   }
 
   /// Used for PROFILE endpoints
   /// Response: { user: {...} } OR direct {...}
-  factory UserModel.fromJson(Map<String, dynamic> json,
-      {String token = ""}) {
+  factory UserModel.fromJson(Map<String, dynamic> json, {String token = ""}) {
     final Map<String, dynamic> user =
         json['user'] != null ? json['user'] : json;
 

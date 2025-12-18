@@ -1,54 +1,62 @@
-import 'dart:convert';
-
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:skillsync/config/local_storage/local_storage.dart';
 
 class SessionController {
   final LocalStorage localStorage;
-  bool isLogin;
+  bool isLogin = false;
 
-  SessionController({required this.localStorage}) : isLogin = false;
+  SessionController({required this.localStorage});
 
-  /// Saves the user's authentication token and login status
-  Future<void> saveUserInPreference(String token) async {
+  /// Saves the authentication token
+  Future<void> saveToken(String token) async {
+    if (token.isEmpty) {
+      if (kDebugMode) {
+        print('Attempted to save empty token');
+      }
+      return;
+    }
+    
     await localStorage.saveToken(token);
-    await localStorage.saveUserData('{"isLogin": true}');
     isLogin = true;
+    
+    if (kDebugMode) {
+      print('Token saved successfully');
+    }
   }
 
-  /// Retrieves the user's authentication status
-  /// Returns the token if user is logged in, null otherwise
-  Future<String?> getUserFromPreference() async {
+  /// Retrieves the authentication token if available
+  /// Returns the token if it exists, null otherwise
+  Future<String?> getToken() async {
     try {
       final token = await localStorage.getToken();
-      if (token == null) {
+      
+      if (token == null || token.isEmpty) {
+        if (kDebugMode) {
+          print('No token found in local storage');
+        }
         isLogin = false;
         return null;
       }
-
-      final userData = await localStorage.getUserData();
-      if (userData != null) {
-        try {
-          final data = jsonDecode(userData);
-          isLogin = data['isLogin'] == true;
-        } catch (e) {
-          isLogin = false;
-        }
-      } else {
-        isLogin = false;
-      }
       
-      return isLogin ? token : null;
+      isLogin = true;
+      return token;
+      
     } catch (e) {
-      debugPrint('Error getting user from preferences: $e');
+      if (kDebugMode) {
+        print('Error getting token: $e');
+      }
       isLogin = false;
       return null;
     }
   }
 
-  /// Clears all user session data
+  /// Clears all session data
   Future<void> clearSession() async {
     await localStorage.clearAll();
     isLogin = false;
+    
+    if (kDebugMode) {
+      print('Session cleared');
+    }
   }
 }

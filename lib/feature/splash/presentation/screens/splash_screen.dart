@@ -40,7 +40,30 @@ class _SplashScreenState extends State<SplashScreen> {
         listener: (context, state) {
           if (state is AuthAuthenticated) {
             Navigator.of(context).pushReplacement(
-              MaterialPageRoute(builder: (_) => const HomeScreen()),
+              MaterialPageRoute(
+                builder: (_) => HomeScreen(
+                  onCreateProject: () {
+                    // TODO: Implement create project navigation
+                    debugPrint('Create project tapped');
+                  },
+                  onFindProjects: () {
+                    // TODO: Implement find projects navigation
+                    debugPrint('Find projects tapped');
+                  },
+                  onViewAllProjects: () {
+                    // TODO: Implement view all projects navigation
+                    debugPrint('View all projects tapped');
+                  },
+                  onViewAllTasks: () {
+                    // TODO: Implement view all tasks navigation
+                    debugPrint('View all tasks tapped');
+                  },
+                  onAvailabilityChanged: (String value) {
+                    // Handle availability change
+                    debugPrint('Availability changed to: $value');
+                  },
+                ),
+              ),
             );
           } else if (state is AuthUnauthenticated) {
             Navigator.of(context).pushReplacement(

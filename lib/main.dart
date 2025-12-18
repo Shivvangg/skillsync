@@ -40,7 +40,23 @@ class MyApp extends StatelessWidget {
       GoRoute(
         name: 'home',
         path: "/home",
-        builder: (context, state) => const HomeScreen(),
+        builder: (context, state) => HomeScreen(
+          onCreateProject: () {
+            debugPrint('Create project tapped');
+          },
+          onFindProjects: () {
+            debugPrint('Find projects tapped');
+          },
+          onViewAllProjects: () {
+            debugPrint('View all projects tapped');
+          },
+          onViewAllTasks: () {
+            debugPrint('View all tasks tapped');
+          },
+          onAvailabilityChanged: (String value) {
+            debugPrint('Availability changed to: $value');
+          },
+        ),
       ),
     ],
     redirect: (context, state) {

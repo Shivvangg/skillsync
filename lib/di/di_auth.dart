@@ -13,6 +13,7 @@ import 'package:skillsync/feature/auth/domain/usecases/login_usecase.dart';
 import 'package:skillsync/feature/auth/domain/usecases/logout_usecase.dart';
 import 'package:skillsync/feature/auth/domain/usecases/signup_usecase.dart';
 import 'package:skillsync/feature/auth/presentation/bloc/auth_bloc.dart';
+import 'package:skillsync/feature/splash/services/session_controller.dart';
 
 class AuthModule {
   static Future<void> init(GetIt sl) async {
@@ -23,7 +24,9 @@ class AuthModule {
     }
     
     if (!sl.isRegistered<BaseApiServices>()) {
-      sl.registerLazySingleton<BaseApiServices>(() => NetworkServicesApi());
+      sl.registerLazySingleton<BaseApiServices>(
+        () => NetworkServicesApi(sl<SessionController>()),
+      );
     }
 
     // Data sources

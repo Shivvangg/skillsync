@@ -2,18 +2,72 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:skillsync/core/data/exceptions/app_exceptions.dart';
 import 'package:skillsync/core/network/base_api_services.dart';
+import 'package:skillsync/feature/splash/services/session_controller.dart';
 
 class NetworkServicesApi implements BaseApiServices {
+  final SessionController _sessionController;
+
+  NetworkServicesApi(this._sessionController);
+
+  // Get headers with authentication token
+  Future<Map<String, String>> _getHeaders() async {
+    final headers = <String, String>{
+      'Content-Type': 'application/json; charset=UTF-8',
+    };
+
+    try {
+      // Add auth token if available
+      final token = await _sessionController.getToken();
+      if (token != null && token.isNotEmpty) {
+        if (kDebugMode) {
+          print('Adding Authorization token to headers');
+        }
+        headers['Authorization'] = 'Bearer $token';
+      } else {
+        if (kDebugMode) {
+          print('No authentication token available');
+        }
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error getting auth token: $e');
+      }
+    }
+
+    if (kDebugMode) {
+      print('Request headers: $headers');
+    }
+    return headers;
+  }
+
   @override
   Future<dynamic> getApi(String url) async {
+    if (kDebugMode) {
+      print('GET Request: $url');
+    }
     dynamic jsonResponse;
     try {
+      final headers = await _getHeaders();
+      if (kDebugMode) {
+        print('Headers: $headers');
+      }
+      
       final response = await http
-          .get(Uri.parse(url))
-          .timeout(const Duration(seconds: 45));
+          .get(
+            Uri.parse(url),
+            headers: headers,
+          )
+          .timeout(const Duration(seconds: 30));
+          
+      if (kDebugMode) {
+        print('Response status: ${response.statusCode}');
+        print('Response body: ${response.body}');
+      }
+      
       jsonResponse = returnResponse(response);
     } on SocketException {
       throw NoInternetException('');
@@ -26,14 +80,27 @@ class NetworkServicesApi implements BaseApiServices {
   @override
   Future<dynamic> postApi(String url, data) async {
     dynamic jsonResponse;
+    if (kDebugMode) {
+      print('POST Request: $url');
+      print('Request body: $data');
+    }
+    
     try {
+      final headers = await _getHeaders();
+      if (kDebugMode) {
+        print('Headers: $headers');
+      }
+      
       final response = await http.post(
         Uri.parse(url),
-        headers: <String, String>{
-          'Content-Type': 'application/json; charset=UTF-8',
-        },
+        headers: headers,
         body: data is String ? data : jsonEncode(data),
-      ).timeout(const Duration(seconds: 45));
+      ).timeout(const Duration(seconds: 30));
+      
+      if (kDebugMode) {
+        print('Response status: ${response.statusCode}');
+        print('Response body: ${response.body}');
+      }
       
       jsonResponse = returnResponse(response);
     } on SocketException {
@@ -69,8 +136,39 @@ class NetworkServicesApi implements BaseApiServices {
   }
   
   @override
-  Future putApi(String url, data) {
-    // TODO: implement putApi
-    throw UnimplementedError();
+  Future<dynamic> putApi(String url, dynamic data) async {
+    if (kDebugMode) {
+      print('PUT Request: $url');
+      print('Request body: $data');
+    }
+    
+    try {
+      final headers = await _getHeaders();
+      if (kDebugMode) {
+        print('Headers: $headers');
+      }
+      
+      final response = await http.put(
+        Uri.parse(url),
+        headers: headers,
+        body: data is String ? data : jsonEncode(data),
+      ).timeout(const Duration(seconds: 30));
+      
+      if (kDebugMode) {
+        print('Response status: ${response.statusCode}');
+        print('Response body: ${response.body}');
+      }
+      
+      return returnResponse(response);
+    } on SocketException {
+      throw NoInternetException('No internet connection');
+    } on TimeoutException {
+      throw TimeoutException('Request timed out. Please try again.');
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error in PUT $url: $e');
+      }
+      throw FetchDataException('Failed to process request: $e');
+    }
   }
 }

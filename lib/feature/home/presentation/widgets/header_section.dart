@@ -49,7 +49,7 @@ class HeaderSection extends StatelessWidget {
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(
-              value: availability.toLowerCase(),
+              value: _getValidAvailability(availability),
               icon: const Icon(Icons.arrow_drop_down, size: 20),
               isDense: true,
               onChanged: (String? newValue) {
@@ -57,7 +57,7 @@ class HeaderSection extends StatelessWidget {
                   onAvailabilityChanged(newValue);
                 }
               },
-              items: <String>['available', 'busy', 'away']
+              items: <String>['available', 'busy', 'unavailable']
                   .map<DropdownMenuItem<String>>((String value) {
                 return DropdownMenuItem<String>(
                   value: value,
@@ -90,6 +90,25 @@ class HeaderSection extends StatelessWidget {
     );
   }
 
+  // Ensure the availability value is one of the valid options
+  String _getValidAvailability(String availability) {
+    final validValues = ['available', 'busy', 'unavailable'];
+    final normalized = availability.toLowerCase().trim();
+    
+    // Debug output to help identify the issue
+    debugPrint('Current availability: $availability');
+    debugPrint('Normalized: $normalized');
+    debugPrint('Is in valid values: ${validValues.contains(normalized)}');
+    
+    // If the current value is not empty and is a valid value, return it
+    if (normalized.isNotEmpty && validValues.contains(normalized)) {
+      return normalized;
+    }
+    
+    // Otherwise, return the first valid value as fallback
+    return validValues.first;
+  }
+
   String _getGreeting() {
     final hour = DateTime.now().hour;
     if (hour < 12) {
@@ -107,7 +126,7 @@ class HeaderSection extends StatelessWidget {
         return Colors.green;
       case 'busy':
         return Colors.orange;
-      case 'away':
+      case 'unavailable':
         return Colors.grey;
       default:
         return Colors.green;

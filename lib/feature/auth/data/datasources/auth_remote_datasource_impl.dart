@@ -1,9 +1,11 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:skillsync/config/local_storage/local_storage.dart';
 import 'package:skillsync/core/data/response/api_response.dart';
 import 'package:skillsync/core/network/base_api_services.dart';
 import 'package:skillsync/feature/auth/data/datasources/auth_remote_datasource.dart';
+import 'package:skillsync/feature/auth/data/models/login_response_model.dart';
 import 'package:skillsync/feature/auth/data/models/user_model.dart';
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -31,10 +33,24 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       );
 
       if (response != null) {
-        final user = UserModel.fromJson(response);
-        return ApiResponse.completed(user);
+        // Parse the response
+        final loginResponse = LoginResponseModel.fromJson(response);
+        
+        if (loginResponse.token.isNotEmpty) {
+          // Save the token to local storage
+          await localStorage.saveToken(loginResponse.token);
+          if (kDebugMode) {
+            print('Token saved to local storage');
+          }
+          
+          // Create a user model with the token
+          final userWithToken = loginResponse.user.copyWith(token: loginResponse.token);
+          return ApiResponse.completed(userWithToken);
+        } else {
+          return ApiResponse.error('No token received from server');
+        }
       } else {
-        return ApiResponse.error('Login failed');
+        return ApiResponse.error('Login failed: No response from server');
       }
     } catch (e) {
       return ApiResponse.error(e.toString());
@@ -60,8 +76,15 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       );
 
       if (response != null) {
+        // For signup, the response should contain user and token at the root level
+        final token = response['token'] as String? ?? '';
+        if (token.isNotEmpty) {
+          await localStorage.saveToken(token);
+        }
         final user = UserModel.fromJson(response);
-        return ApiResponse.completed(user);
+        // Ensure the user model has the token
+        final userWithToken = user.copyWith(token: token);
+        return ApiResponse.completed(userWithToken);
       } else {
         return ApiResponse.error('Signup failed');
       }
